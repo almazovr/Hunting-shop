@@ -1,0 +1,831 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} — СТАЛЬНАЯ КЛЕЩНЯ{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-detail-section {
+        padding: 40px 0;
+        background: #f8f9fa;
+    }
+
+    .product-detail-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        margin-bottom: 60px;
+    }
+
+    .product-detail-image img {
+        width: 100%;
+        max-height: 500px;
+        object-fit: contain;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        background: white;
+        padding: 20px;
+    }
+
+    .product-detail-title {
+        font-size: 32px;
+        margin-bottom: 10px;
+        color: #333;
+        font-weight: 700;
+    }
+
+    .product-brand {
+        color: #666;
+        margin-bottom: 20px;
+        font-size: 18px;
+    }
+
+    .product-rating {
+        display: flex;
+        align-items: center;
+        margin-bottom: 25px;
+        gap: 10px;
+    }
+
+    .stars {
+        color: #ffc107;
+        font-size: 20px;
+    }
+
+    .price-container {
+        margin-bottom: 30px;
+        padding: 20px;
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+    }
+
+    .product-prices {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .old-price {
+        text-decoration: line-through;
+        color: #999;
+        font-size: 24px;
+    }
+
+    .new-price {
+        font-size: 36px;
+        font-weight: bold;
+        color: #d4a017;
+    }
+
+    .product-price {
+        font-size: 36px;
+        font-weight: bold;
+        color: #d4a017;
+    }
+
+    .discount-badge {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 16px;
+        box-shadow: 0 4px 6px rgba(220, 53, 69, 0.2);
+    }
+
+    .characteristics {
+        margin-bottom: 30px;
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+    }
+
+    .characteristics h3 {
+        font-size: 20px;
+        margin-bottom: 20px;
+        color: #333;
+        font-weight: 600;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    .characteristics-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .characteristics-list li {
+        padding: 12px 0;
+        border-bottom: 1px solid #f8f9fa;
+        display: flex;
+        transition: background-color 0.2s;
+    }
+
+    .characteristics-list li:hover {
+        background: #f8f9fa;
+    }
+
+    .characteristics-list li span:first-child {
+        font-weight: 500;
+        color: #555;
+        min-width: 180px;
+        flex-shrink: 0;
+    }
+
+    .characteristics-list li span:last-child {
+        color: #333;
+        flex-grow: 1;
+    }
+
+    .product-actions {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+
+    .add-to-cart {
+        background: linear-gradient(135deg, #d4a017 0%, #b8880b 100%);
+        color: white;
+        border: none;
+        padding: 18px 30px;
+        border-radius: 10px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        flex: 1;
+        min-width: 200px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(212, 160, 23, 0.3);
+    }
+
+    .add-to-cart:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(212, 160, 23, 0.4);
+    }
+
+    .add-to-cart:active {
+        transform: translateY(0);
+    }
+
+    .add-to-favorite {
+        background: #f8f9fa;
+        color: #333;
+        border: 2px solid #ddd;
+        padding: 18px 20px;
+        border-radius: 10px;
+        font-size: 18px;
+        font-weight: 500;
+        cursor: pointer;
+        flex: 1;
+        min-width: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .add-to-favorite:hover {
+        background: #f0f0f0;
+        border-color: #ccc;
+    }
+
+    .add-to-favorite.active {
+        background: #ffebee;
+        color: #e53935;
+        border-color: #e53935;
+    }
+
+    .add-to-favorite.active svg {
+        stroke: #e53935;
+        fill: #e53935;
+    }
+
+    .product-description {
+        margin-top: 30px;
+        padding: 25px;
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+    }
+
+    .product-description h3 {
+        font-size: 20px;
+        margin-bottom: 15px;
+        color: #333;
+        font-weight: 600;
+    }
+
+    .product-description p {
+        color: #555;
+        line-height: 1.8;
+        font-size: 16px;
+    }
+
+    .product-reviews {
+        margin-top: 50px;
+        padding-top: 50px;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .section-title {
+        font-size: 28px;
+        margin-bottom: 30px;
+        color: #333;
+        font-weight: 700;
+        padding-bottom: 15px;
+        border-bottom: 3px solid #d4a017;
+    }
+
+    .review-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .review-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .review-author strong {
+        color: #333;
+        font-size: 18px;
+    }
+
+    .review-author span {
+        color: #888;
+        font-size: 14px;
+        margin-left: 15px;
+    }
+
+    .review-rating {
+        color: #ffc107;
+        font-size: 20px;
+    }
+
+    .review-comment {
+        color: #555;
+        line-height: 1.6;
+        font-size: 16px;
+    }
+
+    .empty-reviews {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 12px;
+        border: 2px dashed #e9ecef;
+    }
+
+    .empty-reviews p {
+        color: #888;
+        font-size: 18px;
+        margin-top: 10px;
+    }
+
+    /* Стили для формы отзыва */
+    .add-review-section {
+        margin-top: 30px;
+        padding: 25px;
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+    }
+
+    .add-review-section h3 {
+        margin-top: 0;
+        font-size: 20px;
+        color: #333;
+        font-weight: 600;
+    }
+
+    .rating-input {
+        display: flex;
+        gap: 5px;
+        margin: 10px 0;
+    }
+
+    .rating-input input[type="radio"] {
+        display: none;
+    }
+
+    .rating-input label {
+        font-size: 28px;
+        cursor: pointer;
+        color: #ddd;
+        transition: transform 0.2s;
+    }
+
+    .rating-input input[type="radio"]:checked ~ label,
+    .rating-input label:hover,
+    .rating-input label:hover ~ label {
+        color: #ffc107;
+        transform: scale(1.1);
+    }
+
+    .rating-input input[type="radio"]:checked + label {
+        color: #ffc107;
+    }
+
+    textarea[name="comment"] {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 16px;
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    textarea[name="comment"]:focus {
+        outline: none;
+        border-color: #d4a017;
+        box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.2);
+    }
+
+    .btn-add-review {
+        background: linear-gradient(135deg, #1a3b2a 0%, #0d2b1a 100%);
+        color: white;
+        border: none;
+        padding: 14px 28px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-add-review:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(26, 59, 42, 0.4);
+    }
+
+    .btn-add-review:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .review-form-message {
+        margin-top: 15px;
+        padding: 12px;
+        border-radius: 6px;
+        display: none;
+    }
+
+    .review-form-message.success {
+        background: #d4edda;
+        color: #155724;
+        display: block;
+    }
+
+    .review-form-message.error {
+        background: #f8d7da;
+        color: #721c24;
+        display: block;
+    }
+
+    .login-prompt {
+        color: #666;
+        line-height: 1.6;
+    }
+
+    .login-prompt a {
+        color: #d4a017;
+        text-decoration: underline;
+        font-weight: 500;
+    }
+
+    .login-prompt a:hover {
+        color: #b8880b;
+    }
+
+    /* Адаптивность */
+    @media (max-width: 992px) {
+        .product-detail-container {
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .product-detail-title {
+            font-size: 28px;
+        }
+
+        .new-price, .product-price {
+            font-size: 32px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .product-detail-section {
+            padding: 20px 0;
+        }
+
+        .product-actions {
+            flex-direction: column;
+        }
+
+        .add-to-cart,
+        .add-to-favorite {
+            width: 100%;
+            min-width: unset;
+        }
+
+        .product-detail-title {
+            font-size: 24px;
+        }
+
+        .new-price, .product-price {
+            font-size: 28px;
+        }
+
+        .characteristics-list li {
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .characteristics-list li span:first-child {
+            min-width: unset;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="product-detail-section">
+    <div class="container" style="max-width: 1200px; margin: 0 auto;">
+        <div class="product-detail-container">
+            <!-- Изображение товара -->
+            <div class="product-detail-image">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                {% else %}
+                    <div style="width: 100%; height: 400px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 2px dashed #e9ecef;">
+                        <span style="color: #999; font-size: 16px;">Нет изображения</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Информация о товаре -->
+            <div class="product-detail-info">
+                <h1 class="product-detail-title">{{ product.name }}</h1>
+                <p class="product-brand">{{ product.brand }}</p>
+
+                <!-- Рейтинг -->
+                <div class="product-rating">
+                    <div class="stars">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= rating %}★{% else %}☆{% endif %}
+                        {% endfor %}
+                    </div>
+                    <span class="reviews-count" style="color: #666;">({{ reviews_count }} отзывов)</span>
+                </div>
+
+                <!-- Цены -->
+                <div class="price-container">
+                    <div class="product-prices">
+                        {% if product.new_price and product.new_price < product.price %}
+                            <span class="old-price">{{ product.price|floatformat:"0" }} ₽</span>
+                            <span class="new-price">{{ product.new_price|floatformat:"0" }} ₽</span>
+                            <span class="discount-badge">-{{ discount_percent|default:"0" }}%</span>
+                        {% elif product.new_price %}
+                            <span class="product-price">{{ product.new_price|floatformat:"0" }} ₽</span>
+                        {% else %}
+                            <span class="product-price">{{ product.price|floatformat:"0" }} ₽</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Характеристики -->
+                <div class="characteristics">
+                    <h3>Характеристики</h3>
+                    <ul class="characteristics-list">
+                        {% for name, value in characteristics %}
+                            <li><span>{{ name }}:</span><span>{{ value|default:"Не указано" }}</span></li>
+                        {% empty %}
+                            <li style="text-align: center; color: #888;">Характеристики не указаны</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Кнопки действий -->
+                <div class="product-actions">
+                    <!-- Кнопка "В корзину" -->
+                    <button class="add-to-cart"
+                            type="button"
+                            data-product-id="{{ product.id }}"
+                            data-model-name="{{ model_name }}">
+                        🛒 В корзину
+                    </button>
+
+                    <!-- Кнопка "В избранное" -->
+                    <div class="add-to-favorite favorite {% if is_favorite %}active{% endif %}"
+                         data-product-id="{{ product.id }}">
+                        <svg width="20" height="20" viewBox="0 0 24 24" stroke-width="2"
+                             style="stroke: {% if is_favorite %}#e53935{% else %}#666{% endif %};
+                                    fill: {% if is_favorite %}#e53935{% else %}none{% endif %};">
+                            <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+                        </svg>
+                        {% if is_favorite %}В избранном{% else %}В избранное{% endif %}
+                    </div>
+                </div>
+
+                <!-- Описание -->
+                <div class="product-description">
+                    <h3>Описание</h3>
+                    <p>{{ extra_info|default:"Описание отсутствует" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Отзывы и форма -->
+        <div class="product-reviews">
+            <h2 class="section-title">Отзывы ({{ reviews_count }})</h2>
+
+            <!-- Форма для добавления отзыва -->
+            <div class="add-review-section">
+                <h3>Оставить отзыв</h3>
+                {% if user.is_authenticated %}
+                    <form id="review-form">
+                        <input type="hidden" name="product_id" value="{{ product.id }}">
+                        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+                        <div>
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #333;">Ваша оценка:</label>
+                            <div class="rating-input">
+                                <input type="radio" id="star5" name="rating" value="5" required>
+                                <label for="star5">★</label>
+                                <input type="radio" id="star4" name="rating" value="4">
+                                <label for="star4">★</label>
+                                <input type="radio" id="star3" name="rating" value="3">
+                                <label for="star3">★</label>
+                                <input type="radio" id="star2" name="rating" value="2">
+                                <label for="star2">★</label>
+                                <input type="radio" id="star1" name="rating" value="1">
+                                <label for="star1">★</label>
+                            </div>
+                        </div>
+                        <div style="margin: 15px 0;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #333;">Ваш комментарий:</label>
+                            <textarea name="comment" placeholder="Расскажите о своих впечатлениях от товара (минимум 10 символов)" required></textarea>
+                        </div>
+                        <button type="submit" class="btn-add-review" id="submit-review-btn">
+                            <span>Отправить отзыв</span>
+                        </button>
+                        <div id="review-form-message" class="review-form-message"></div>
+                    </form>
+                {% else %}
+                    <p class="login-prompt">
+                        Чтобы оставить отзыв, пожалуйста, <a href="#" onclick="document.getElementById('authModal').style.display='flex'; return false;">войдите в систему</a> или <a href="{% url 'catalog:register' %}">зарегистрируйтесь</a>.
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Список отзывов -->
+            {% if reviews %}
+                <div class="reviews-list" id="reviews-list">
+                    {% for review in reviews %}
+                        <div class="review-card">
+                            <div class="review-header">
+                                <div class="review-author">
+                                    <strong>{{ review.user_name }}</strong>
+                                    <span>{{ review.created_at|date:"d.m.Y H:i" }}</span>
+                                </div>
+                                <div class="review-rating">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="review-comment">{{ review.comment|linebreaks }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-reviews" id="empty-reviews">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="#ddd" style="margin-bottom: 15px;">
+                        <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/>
+                        <path d="M6 12h12v2H6zm0-3h12v2H6zm0-3h12v2H6z"/>
+                    </svg>
+                    <h3 style="color: #666; margin-bottom: 10px;">Пока нет отзывов</h3>
+                    <p>Будьте первым, кто оставит отзыв об этом товаре!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelector('.add-to-cart')?.addEventListener('click', function() {
+    const productId = this.dataset.productId;
+    const modelName = this.dataset.modelName;
+
+    if (!window.isUserAuthenticated) {
+        showNotification('Пожалуйста, войдите в систему, чтобы добавить товар в корзину', 'error');
+        const authModal = document.getElementById('authModal');
+        if (authModal) authModal.style.display = 'flex';
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('quantity', '1');
+    formData.append('csrfmiddlewaretoken', window.csrftoken);
+
+    const url = `/cart/add/${modelName}/${productId}/`;
+
+    this.disabled = true;
+    const originalText = this.innerHTML;
+    this.innerHTML = 'Добавляем...';
+
+    fetch(url, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': window.csrftoken
+        }
+    })
+    .then(response => {
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            if (typeof updateCartCounter === 'function') {
+                updateCartCounter(data.cart_count, data.cart_total);
+            }
+            showNotification(data.message, 'success');
+
+            this.classList.add('added');
+            setTimeout(() => this.classList.remove('added'), 1000);
+
+            this.innerHTML = '✓ Добавлено!';
+            setTimeout(() => {
+                this.innerHTML = originalText;
+                this.disabled = false;
+            }, 2000);
+        } else {
+            showNotification(data.message || 'Ошибка при добавлении в корзину', 'error');
+            this.innerHTML = originalText;
+            this.disabled = false;
+        }
+    })
+    .catch(error => {
+        console.error('Ошибка корзины:', error);
+        showNotification('Произошла ошибка при добавлении в корзину', 'error');
+        this.innerHTML = originalText;
+        this.disabled = false;
+    });
+});
+
+document.getElementById('review-form')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const submitBtn = document.getElementById('submit-review-btn');
+    const messageEl = document.getElementById('review-form-message');
+    const formData = new FormData(this);
+
+    const rating = formData.get('rating');
+    const comment = formData.get('comment').trim();
+
+    if (!rating) {
+        showMessage('Пожалуйста, выберите оценку', 'error');
+        return;
+    }
+
+    if (comment.length < 10) {
+        showMessage('Комментарий должен содержать не менее 10 символов', 'error');
+        return;
+    }
+
+    submitBtn.disabled = true;
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<span>Отправляем...</span>';
+
+    const url = `/product/${formData.get('product_id')}/add-review/`;
+
+    fetch(url, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showMessage(data.message, 'success');
+            this.reset();
+            updateReviewsCount(1);
+            if (data.review) addReviewToPage(data.review);
+
+            const emptyBlock = document.getElementById('empty-reviews');
+            if (emptyBlock) emptyBlock.style.display = 'none';
+        } else {
+            showMessage(data.error || 'Ошибка при добавлении отзыва', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Ошибка добавления отзыва:', error);
+        showMessage('Произошла ошибка при добавлении отзыва', 'error');
+    })
+    .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    });
+
+    function showMessage(text, type) {
+        messageEl.textContent = text;
+        messageEl.className = `review-form-message ${type}`;
+        messageEl.style.display = 'block';
+        if (type === 'success') {
+            setTimeout(() => messageEl.style.display = 'none', 5000);
+        }
+    }
+});
+
+function addReviewToPage(review) {
+    const reviewsList = document.getElementById('reviews-list');
+    if (!reviewsList) return;
+
+    const reviewCard = document.createElement('div');
+    reviewCard.className = 'review-card';
+    reviewCard.innerHTML = `
+        <div class="review-header">
+            <div class="review-author">
+                <strong>${escapeHtml(review.user_name)}</strong>
+                <span>${review.created_at}</span>
+            </div>
+            <div class="review-rating">
+                ${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}
+            </div>
+        </div>
+        <div class="review-comment">${escapeHtml(review.comment).replace(/\n/g, '<br>')}</div>
+    `;
+
+    if (reviewsList.firstChild) {
+        reviewsList.insertBefore(reviewCard, reviewsList.firstChild);
+    } else {
+        reviewsList.appendChild(reviewCard);
+    }
+}
+
+function updateReviewsCount(delta) {
+    const titleEl = document.querySelector('.section-title');
+    if (!titleEl) return;
+
+    const match = titleEl.textContent.match(/Отзывы \((\d+)\)/);
+    if (match) {
+        const currentCount = parseInt(match[1]);
+        const newCount = currentCount + delta;
+        titleEl.textContent = `Отзывы (${newCount})`;
+    }
+}
+
+function escapeHtml(unsafe) {
+    return unsafe
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function updateCartCounter(count, total) {
+    const cartCounter = document.getElementById('cart-counter') ||
+                       document.querySelector('.cart-count');
+    if (cartCounter) {
+        cartCounter.textContent = count;
+        cartCounter.style.transform = 'scale(1.3)';
+        setTimeout(() => cartCounter.style.transform = 'scale(1)', 300);
+    }
+}
+</script>
+{% endblock %}

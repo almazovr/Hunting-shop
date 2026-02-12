@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Настройки профиля — СТАЛЬНАЯ КЛЕЩНЯ</title>
+
+    {% load static %}
+
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/sections.css' %}">
+    <link rel="stylesheet" href="{% static 'css/utilities.css' %}">
+
+    <!-- И профильные стили -->
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+</head>
+<body>
+
+
+    {% include 'auth_modal.html' %}
+
+    {% include 'header.html' %}
+
+    <main>
+        <div class="container">
+            <div class="profile-nav-container">
+                <div class="profile-nav">
+                    <a href="{% url 'catalog:profile' %}" class="nav-btn active">
+                        <i>👤</i> Настройки профиля
+                    </a>
+                    <a href="{% url 'catalog:order_history' %}" class="nav-btn">
+                        <i>📦</i> История заказов
+                    </a>
+                    <a href="{% url 'catalog:reviews' %}" class="nav-btn">
+                        <i>💬</i> Мои отзывы
+                    </a>
+                    <a href="{% url 'catalog:favorites' %}" class="nav-btn">
+                        <i>⭐</i> Избранное
+                    </a>
+                </div>
+            </div>
+
+            <h1 style="font-size: 28px; color: #0d2b1a; margin: 0 0 25px; font-weight: 700; text-align: center;">Настройки профиля</h1>
+
+            <!-- Форма профиля -->
+            <form method="post" enctype="multipart/form-data" id="profile-form">
+                {% csrf_token %}
+
+                <div class="profile-container">
+                    <!-- Фото профиля -->
+                    <div class="profile-header">
+                        <div class="profile-avatar">
+                            {% if profile.avatar %}
+                                <img src="{{ profile.avatar.url }}" alt="{{ user.username }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                            {% else %}
+                                {{ user.username|slice:":1"|upper }}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Форма профиля -->
+                    <div class="profile-form">
+                        <div class="form-group">
+                            <label>Фамилия</label>
+                            <input type="text" name="last_name" value="{{ user.last_name|default:'' }}" placeholder="Введите фамилию">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Имя</label>
+                            <input type="text" name="first_name" value="{{ user.first_name|default:'' }}" placeholder="Введите имя">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Отчество</label>
+                            <input type="text" name="middle_name" value="{{ profile.middle_name|default:'' }}" placeholder="Введите отчество">
+                        </div>
+
+                        <div class="form-group">
+                            <label>День рождения</label>
+                            <input type="date" name="birth_date" value="{{ profile.birth_date|date:'Y-m-d' }}" placeholder="ДД.ММ.ГГГГ">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Номер телефона</label>
+                            <input type="tel" id="phone-input" name="phone" value="{{ profile.phone|default:'' }}" placeholder="+7 (929) 562-98-55" autocomplete="off">
+                            <div id="phone-error" class="error-message" style="display: none; color: #dc3545; font-size: 14px; margin-top: 5px;"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" name="email" value="{{ user.email }}" placeholder="email@example.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Пол</label>
+                            <div class="gender-group">
+                                <label class="gender-option">
+                                    <input type="radio" name="gender" value="male" {% if profile.gender == 'male' %}checked{% endif %}>
+                                    Мужской
+                                </label>
+                                <label class="gender-option">
+                                    <input type="radio" name="gender" value="female" {% if profile.gender == 'female' %}checked{% endif %}>
+                                    Женский
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Адрес -->
+                    <div class="address-section">
+                        <div class="address-header">
+                            <h3 class="address-title">Мой адрес</h3>
+                            <button class="address-close">×</button>
+                        </div>
+
+                        <div class="address-input">
+                            <input type="text" name="address" value="{{ profile.address }}" placeholder="Добавить новый адрес">
+                        </div>
+                    </div>
+
+                    <!-- Кнопки -->
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-save">Сохранить</button>
+                        <a href="{% url 'catalog:logout' %}" class="btn btn-logout">Выйти из аккаунта</a>
+                        <a href="#" class="delete-profile">Удалить профиль</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    {% include 'footer.html' %}
+
+    <script src="{% static 'js/auth.js' %}"></script>
+
+    <script src="{% static 'js/profile.js' %}"></script>
+
+    <script>
+        // Функция для получения CSRF токена
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        const csrftoken = getCookie('csrftoken');
+        if (csrftoken) {
+            document.querySelectorAll('form').forEach(form => {
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = 'csrfmiddlewaretoken';
+                csrfInput.value = csrftoken;
+                form.appendChild(csrfInput);
+            });
+        }
+    </script>
+</body>
+</html>

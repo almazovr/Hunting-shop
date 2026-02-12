@@ -1,0 +1,562 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Избранное - СТАЛЬНАЯ КЛЕЩНЯ{% endblock %}
+
+{% block content %}
+<div class="favorites-page">
+    <div class="container">
+        <!-- Навигационные кнопки НАД заголовком -->
+        <div class="profile-nav-container">
+            <div class="profile-nav">
+                <a href="{% url 'catalog:profile' %}" class="nav-btn">
+                    <i>👤</i> Настройки профиля
+                </a>
+                <a href="{% url 'catalog:order_history' %}" class="nav-btn">
+                    <i>📦</i> История заказов
+                </a>
+                <a href="{% url 'catalog:reviews' %}" class="nav-btn">
+                    <i>💬</i> Мои отзывы
+                </a>
+                <a href="{% url 'catalog:favorites' %}" class="nav-btn active">
+                    <i>⭐</i> Избранное
+                </a>
+            </div>
+        </div>
+
+        <!-- Заголовок -->
+        <h1 class="page-title">⭐ Избранное ({{ favorites|length }})</h1>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Содержимое -->
+        {% if favorites %}
+            <div class="favorites-grid">
+                {% for item in favorites %}
+                    <div class="favorite-card">
+                        <!-- Изображение товара -->
+                        <div class="favorite-img">
+                            {% if item.image %}
+                                <img src="{{ item.image }}" alt="{{ item.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% else %}
+                                <span>📷</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Название товара -->
+                        <div class="favorite-name">
+                            {{ item.name }}
+                        </div>
+
+                        <!-- Цена -->
+                        <div class="favorite-price">
+                            {% if item.new_price and item.new_price != item.price %}
+                                <span style="text-decoration: line-through; color: #999; font-size: 14px;">
+                                    {{ item.price|floatformat:"0" }} ₽
+                                </span>
+                                <br>
+                                <span style="color: #d4a017; font-size: 20px; font-weight: 700;">
+                                    {{ item.new_price|floatformat:"0" }} ₽
+                                </span>
+                            {% else %}
+                                <span style="color: #d4a017; font-size: 20px; font-weight: 700;">
+                                    {{ item.price|floatformat:"0" }} ₽
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Действия -->
+                        <div class="favorite-actions">
+                            <!-- Кнопка "В корзину" -->
+                            <button class="btn btn-outline"
+                                    data-product-id="{{ item.id }}"
+                                    data-model-name="{{ item.model_name }}"
+                                    onclick="addToCartFromFavorites(this)">
+                                🛒 В корзину
+                            </button>
+
+                            <!-- Кнопка "Удалить" -->
+                            <button class="btn btn-outline"
+                                    style="margin-top: 10px; background: #dc3545; color: white; border-color: #dc3545;"
+                                    data-product-id="{{ item.id }}"
+                                    onclick="removeFromFavorites(this)">
+                                🗑️ Удалить из избранного
+                            </button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i>⭐</i>
+                <h3>В избранном пока пусто</h3>
+                <p>Добавляйте понравившиеся товары в избранное, чтобы не потерять их</p>
+                <a href="{% url 'catalog:index' %}" class="btn btn-primary">
+                    Перейти в каталог
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .favorites-page {
+        padding: 30px 0;
+        min-height: 60vh;
+    }
+
+    /* Стили для навигационных кнопок */
+    .profile-nav-container {
+        background: linear-gradient(135deg, #0d2b1a 0%, #1a3b2a 100%);
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 6px 20px rgba(13, 43, 26, 0.3);
+    }
+
+    .profile-nav {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .nav-btn {
+        padding: 14px 28px;
+        background: rgba(255, 255, 255, 0.15);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 14px;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        backdrop-filter: blur(10px);
+        min-width: 180px;
+        justify-content: center;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .nav-btn:hover {
+        background: rgba(255, 255, 255, 0.25);
+        border-color: rgba(255, 255, 255, 0.6);
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .nav-btn.active {
+        background: linear-gradient(135deg, #d4a017 0%, #b8880b 100%);
+        border-color: #d4a017;
+        color: #0d2b1a;
+        font-weight: 700;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(212, 160, 23, 0.4);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .nav-btn.active::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 70%);
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(0.8); opacity: 0.7; }
+        50% { transform: scale(1.1); opacity: 0.3; }
+        100% { transform: scale(0.8); opacity: 0.7; }
+    }
+
+    .nav-btn i {
+        font-size: 20px;
+        min-width: 24px;
+        text-align: center;
+    }
+
+    /* Заголовок страницы */
+    .page-title {
+        font-size: 28px;
+        color: #0d2b1a;
+        margin: 0 0 25px;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    /* Сетка избранного */
+    .favorites-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 25px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .favorite-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+    }
+
+    .favorite-card:hover {
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        transform: translateY(-2px);
+    }
+
+    .favorite-img {
+        width: 100%;
+        height: 200px;
+        background: #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        overflow: hidden;
+    }
+
+    .favorite-name {
+        padding: 15px;
+        font-weight: 600;
+        color: #0d2b1a;
+        font-size: 16px;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+    }
+
+    .favorite-price {
+        padding: 10px 15px;
+        background: #f8f9fa;
+        font-weight: 700;
+        color: #d4a017;
+        font-size: 18px;
+        text-align: center;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .favorite-actions {
+        padding: 15px;
+        background: #f8f9fa;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .btn {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 6px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+        width: 100%;
+        display: block;
+    }
+
+    .btn-outline {
+        background: #e9ecef;
+        color: #495057;
+        border: 1px solid #ced4da;
+    }
+
+    .btn-outline:hover {
+        background: #d6d6d6;
+        border-color: #adb5bd;
+    }
+
+    /* Empty State */
+    .empty-state {
+        max-width: 500px;
+        margin: 60px auto;
+        text-align: center;
+        padding: 40px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .empty-state i {
+        font-size: 64px;
+        margin-bottom: 20px;
+    }
+
+    .empty-state p {
+        color: #6c757d;
+        margin-bottom: 25px;
+        font-size: 18px;
+    }
+
+    .empty-state .btn {
+        background: #d4a017;
+        color: white;
+        width: auto;
+        padding: 12px 30px;
+        display: inline-block;
+    }
+
+    .empty-state .btn:hover {
+        background: #b8880b;
+    }
+
+    /* Адаптивность */
+    @media (max-width: 768px) {
+        .profile-nav-container {
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .profile-nav {
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            width: 100%;
+            max-width: 320px;
+            padding: 16px;
+            font-size: 17px;
+        }
+
+        .favorites-grid {
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .favorite-img {
+            height: 150px;
+        }
+
+        .page-title {
+            font-size: 24px;
+        }
+    }
+</style>
+
+<script>
+// Функция для получения CSRF токена
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+window.csrftoken = getCookie('csrftoken');
+window.isUserAuthenticated = {{ user.is_authenticated|lower }};
+window.toggleFavoriteUrl = '{% url "catalog:toggle_favorite" %}';
+
+function addToCartFromFavorites(button) {
+    const productId = button.dataset.productId;
+    const modelName = button.dataset.modelName;
+
+    if (!window.isUserAuthenticated) {
+        alert('Пожалуйста, войдите в систему, чтобы добавить товар в корзину');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('quantity', '1');
+    formData.append('csrfmiddlewaretoken', window.csrftoken);
+
+    const url = `/cart/add/${modelName}/${productId}/`;
+
+    button.disabled = true;
+    const originalText = button.innerHTML;
+    button.innerHTML = 'Добавляем...';
+
+    fetch(url, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': window.csrftoken
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            updateHeaderCart(data.cart_count, data.cart_total);
+
+            showNotification('Товар добавлен в корзину!', 'success');
+
+            button.innerHTML = '✓ Добавлено!';
+            button.style.background = '#4CAF50';
+            button.style.borderColor = '#4CAF50';
+            button.style.color = 'white';
+
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.style.background = '#e9ecef';
+                button.style.borderColor = '#ced4da';
+                button.style.color = '#495057';
+                button.disabled = false;
+            }, 2000);
+        } else {
+            alert(data.message || 'Ошибка при добавлении в корзину');
+            button.innerHTML = originalText;
+            button.disabled = false;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Произошла ошибка при добавлении в корзину');
+        button.innerHTML = originalText;
+        button.disabled = false;
+    });
+}
+function removeFromFavorites(button) {
+    const productId = button.dataset.productId;
+
+    if (!window.isUserAuthenticated) {
+        alert('Пожалуйста, войдите в систему, чтобы удалить товар из избранного');
+        return;
+    }
+
+    if (!confirm('Удалить товар из избранного?')) {
+        return;
+    }
+
+    fetch(window.toggleFavoriteUrl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': window.csrftoken
+        },
+        body: JSON.stringify({
+            product_id: productId
+        })
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success && data.action === 'removed') {
+            const cardElement = button.closest('.favorite-card');
+            if (cardElement) {
+                cardElement.style.opacity = '0';
+                cardElement.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    cardElement.remove();
+                    updateFavoritesCount();
+                }, 300);
+            }
+
+            updateHeaderFavoriteCount('remove');
+
+            showNotification('Товар удален из избранного', 'success');
+        } else {
+            alert(data.message || 'Ошибка при удалении из избранного');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Произошла ошибка при удалении из избранного');
+    });
+}
+
+function updateHeaderCart(count, total) {
+    const cartCountElement = document.querySelector('.cart-count, .cart-counter, #cart-counter');
+    if (cartCountElement) {
+        cartCountElement.textContent = count;
+        cartCountElement.style.transform = 'scale(1.3)';
+        setTimeout(() => {
+            cartCountElement.style.transform = 'scale(1)';
+        }, 300);
+    }
+}
+
+function updateHeaderFavoriteCount(action) {
+    const counter = document.getElementById('favorite-counter');
+    if (counter) {
+        const currentCount = parseInt(counter.textContent) || 0;
+        if (action === 'remove') {
+            counter.textContent = Math.max(0, currentCount - 1);
+        }
+    }
+}
+
+function updateFavoritesCount() {
+    const favoritesCount = document.querySelectorAll('.favorite-card').length;
+    const titleElement = document.querySelector('.page-title');
+    if (titleElement) {
+        titleElement.textContent = `⭐ Избранное (${favoritesCount})`;
+    }
+}
+
+function showNotification(message, type = 'success') {
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.textContent = message;
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 25px;
+        background: ${type === 'success' ? '#4CAF50' : '#f44336'};
+        color: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        z-index: 10000;
+        font-size: 16px;
+        font-weight: 500;
+        animation: slideIn 0.3s ease;
+        max-width: 350px;
+    `;
+
+    document.body.appendChild(notification);
+
+    setTimeout(() => {
+        notification.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.remove();
+            }
+        }, 300);
+    }, 3000);
+
+    notification.addEventListener('click', function() {
+        this.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => {
+            if (this.parentNode) {
+                this.remove();
+            }
+        }, 300);
+    });
+}
+</script>
+{% endblock %}

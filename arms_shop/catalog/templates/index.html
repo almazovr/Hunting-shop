@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}СТАЛЬНАЯ КЛЕЩНЯ — Главная{% endblock %}
+
+{% block content %}
+    <div class="carousel-container">
+        <div class="carousel" id="carousel">
+            <div class="carousel-slide left" data-pos="left">
+                <img src="{% static 'image/1.jpg' %}" alt="Акция 1">
+            </div>
+            <div class="carousel-slide center" data-pos="center">
+                <img src="{% static 'image/2.jpg' %}" alt="Акция 2">
+            </div>
+            <div class="carousel-slide right" data-pos="right">
+                <img src="{% static 'image/3.jpg' %}" alt="Акция 3">
+            </div>
+        </div>
+        <div class="carousel-nav">
+            <span class="carousel-dot active" data-index="0"></span>
+            <span class="carousel-dot" data-index="1"></span>
+            <span class="carousel-dot" data-index="2"></span>
+        </div>
+    </div>
+
+    <div class="products-section">
+        <div class="container">
+            <h2 class="section-title">Товары</h2>
+            <div class="products-grid">
+                {% for product in products %}
+                    {% include 'catalog/product_card.html' with product=product %}
+                {% empty %}
+                    <p class="text-center mb-5" style="grid-column: 1 / -1; padding: 40px; font-size: 18px; color: #666;">
+                        Товары не найдены
+                    </p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/carousel.js' %}"></script>
+{% endblock %}

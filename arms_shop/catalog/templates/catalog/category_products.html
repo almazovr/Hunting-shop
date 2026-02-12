@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name }} — СТАЛЬНАЯ КЛЕЩНЯ{% endblock %}
+
+{% block extra_css %}
+<style>
+.filters-section {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    margin-bottom: 30px;
+}
+
+.filters-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.filter-group {
+    margin-bottom: 20px;
+}
+
+.filter-label {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 10px;
+    display: block;
+}
+
+.filter-select {
+    width: 100%;
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    background: white;
+}
+
+.filter-input {
+    width: 100%;
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.checkbox-filter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.checkbox-filter input {
+    width: auto;
+}
+
+.products-section {
+    padding: 20px 0;
+}
+
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 25px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.empty-category {
+    text-align: center;
+    padding: 60px 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+.empty-category svg {
+    margin-bottom: 20px;
+}
+
+.page-title {
+    font-size: 28px;
+    color: #0d2b1a;
+    margin: 0 0 30px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.apply-filters-btn {
+    background: #1a3b2a;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 20px;
+}
+
+.apply-filters-btn:hover {
+    background: #143024;
+}
+
+.clear-filters-btn {
+    background: #f8f9fa;
+    color: #666;
+    border: 1px solid #ddd;
+    padding: 12px 25px;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 20px;
+    margin-left: 10px;
+}
+
+.clear-filters-btn:hover {
+    background: #e9ecef;
+    color: #333;
+}
+
+.active-filters {
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.active-filter-item {
+    display: inline-block;
+    background: #1a3b2a;
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    margin: 0 5px 5px 0;
+}
+
+@media (max-width: 768px) {
+    .filters-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filters-header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 30px 0;">
+    <h1 class="page-title">{{ category.name }}</h1>
+
+    <form method="GET" id="filters-form">
+        <div class="filters-section">
+            <div class="filters-header">
+                <h2>Фильтры</h2>
+                {% if active_filters or min_price_filter or max_price_filter or on_sale_filter %}
+                    <button type="button" class="clear-filters-btn" onclick="clearFilters()">Сбросить фильтры</button>
+                {% endif %}
+            </div>
+
+            {% if active_filters or min_price_filter or max_price_filter or on_sale_filter %}
+            <div class="active-filters">
+                <strong>Активные фильтры:</strong>
+                {% for key, value in active_filters.items %}
+                    <span class="active-filter-item">{{ key|title }}: {{ value }}</span>
+                {% endfor %}
+                {% if min_price_filter %}
+                    <span class="active-filter-item">От: {{ min_price_filter }} ₽</span>
+                {% endif %}
+                {% if max_price_filter %}
+                    <span class="active-filter-item">До: {{ max_price_filter }} ₽</span>
+                {% endif %}
+                {% if on_sale_filter == 'true' %}
+                    <span class="active-filter-item">Только со скидкой</span>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <div class="filters-grid">
+                <!-- Фильтры по атрибутам -->
+                {% for attr_name, attr_values in filter_options.items %}
+                <div class="filter-group">
+                    <label class="filter-label">{{ attr_name|title }}</label>
+                    <select name="attr_{{ attr_name }}" class="filter-select">
+                        <option value="">Любой</option>
+                        {% for value in attr_values %}
+                        <option value="{{ value }}" {% for key, val in active_filters.items %}{% if key == attr_name and val == value %}selected{% endif %}{% endfor %}>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endfor %}
+
+                <!-- Фильтр по цене -->
+                <div class="filter-group">
+                    <label class="filter-label">Цена от</label>
+                    <input type="number" name="min_price" class="filter-input"
+                           value="{{ min_price_filter }}" placeholder="0">
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Цена до</label>
+                    <input type="number" name="max_price" class="filter-input"
+                           value="{{ max_price_filter }}" placeholder="100000">
+                </div>
+
+                <!-- Фильтр по скидке -->
+                <div class="filter-group">
+                    <label class="filter-label">&nbsp;</label>
+                    <div class="checkbox-filter">
+                        <input type="checkbox" name="on_sale" value="true"
+                               {% if on_sale_filter == 'true' %}checked{% endif %}>
+                        <span>Только со скидкой</span>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="apply-filters-btn">Применить фильтры</button>
+        </div>
+    </form>
+
+    <!-- Результаты -->
+    {% if products %}
+        <div class="products-section">
+            <div class="products-grid">
+                {% for product in products %}
+                    {% include 'catalog/product_card.html' with product=product %}
+                {% endfor %}
+            </div>
+        </div>
+    {% else %}
+        <div class="empty-category">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="#ddd">
+                <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+            </svg>
+            <h3>Товары не найдены</h3>
+            <p>Попробуйте изменить фильтры или выбрать другую категорию</p>
+            <button class="clear-filters-btn" onclick="clearFilters()" style="margin-top: 20px;">
+                Сбросить фильтры
+            </button>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function clearFilters() {
+    const form = document.getElementById('filters-form');
+    const inputs = form.querySelectorAll('input, select');
+    inputs.forEach(input => {
+        if (input.type === 'checkbox') {
+            input.checked = false;
+        } else {
+            input.value = '';
+        }
+    });
+    form.submit();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+});
+</script>
+
+{% comment %}
+
+{% endcomment %}
+{% endblock %}

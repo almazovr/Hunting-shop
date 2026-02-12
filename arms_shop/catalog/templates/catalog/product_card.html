@@ -1,0 +1,193 @@
+<!-- templates/catalog/product_card.html -->
+{% load static %}
+
+<div class="product-card" data-product-id="{{ product.id }}">
+    <!-- Кнопка "В избранное" -->
+    <div class="favorite"
+         data-product-id="{{ product.id }}"
+         {% if product.is_favorite %}data-initial-favorite="true"{% endif %}>
+        <svg width="20" height="20" viewBox="0 0 24 24" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+        </svg>
+    </div>
+
+    <!-- Ссылка на товар -->
+    <a href="{% url 'catalog:product_detail' product_id=product.id %}" class="product-card-link">
+        <!-- Изображение товара -->
+        {% if product.image %}
+            <img src="{{ product.image }}" alt="{{ product.name }}" class="product-image">
+        {% else %}
+            <div class="product-image placeholder">
+                Нет изображения
+            </div>
+        {% endif %}
+
+        <!-- Контент карточки -->
+        <div class="product-content">
+            <h3 class="product-title">{{ product.name }}</h3>
+            <p class="product-info">{{ product.extra_info|default:"" }}</p>
+
+            <!-- Рейтинг -->
+            <div class="product-rating">
+                <div class="stars">
+                    {% with rating_int=product.rating|floatformat:"0"|default:0|add:0 %}
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= rating_int %}
+                                <span class="star filled">★</span>
+                            {% else %}
+                                <span class="star">☆</span>
+                            {% endif %}
+                        {% endfor %}
+                    {% endwith %}
+                </div>
+                <span class="reviews-count">({{ product.reviews_count|default:0 }})</span>
+            </div>
+
+            <!-- Цены -->
+            <div class="price-container">
+                <div class="product-prices">
+                    {% if product.new_price and product.new_price != product.price %}
+                        <span class="old-price">{{ product.price|floatformat:"0" }} ₽</span>
+                        <span class="new-price">{{ product.new_price|floatformat:"0" }} ₽</span>
+                    {% else %}
+                        <span class="product-price">{{ product.price|floatformat:"0" }} ₽</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </a>
+
+    <!-- Кнопка "В корзину"  -->
+    <button class="add-to-cart"
+            type="button"
+            data-product-id="{{ product.id }}"
+            data-model-name="{{ product.model_name }}"
+            onclick="addToCartFromCard(this)">
+        В корзину
+    </button>
+</div>
+
+<style>
+.product-card {
+    position: relative;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: white;
+    overflow: hidden;
+    transition: box-shadow 0.3s ease;
+}
+.product-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.favorite {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+    cursor: pointer;
+    background: white;
+    border-radius: 50%;
+    padding: 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+.product-card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+.product-image.placeholder {
+    background: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    font-size: 14px;
+    height: 200px;
+    width: 100%;
+}
+.add-to-cart {
+    width: 100%;
+    padding: 10px;
+    background: #d4a017;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+.add-to-cart:hover {
+    background: #b8880b;
+}
+.add-to-cart:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+.star.filled {
+    color: #ffd700;
+}
+</style>
+
+<script>
+function addToCartFromCard(button) {
+    const productId = button.dataset.productId;
+    const modelName = button.dataset.modelName;
+
+    if (!window.isUserAuthenticated) {
+        showNotification('Пожалуйста, войдите в систему, чтобы добавить товар в корзину', 'error');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('quantity', '1');
+    formData.append('csrfmiddlewaretoken', window.csrftoken);
+
+    const url = `/cart/add/${modelName}/${productId}/`;
+
+    button.disabled = true;
+    const originalText = button.textContent;
+    button.textContent = 'Добавляем...';
+
+    fetch(url, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': window.csrftoken
+        }
+    })
+    .then(response => {
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            if (typeof updateCartCounter === 'function') {
+                updateCartCounter(data.cart_count, data.cart_total);
+            }
+            showNotification(data.message, 'success');
+            animateAddToCartButton(button);
+            button.textContent = 'Добавлено!';
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.disabled = false;
+            }, 2000);
+        } else {
+            showNotification(data.message || 'Ошибка при добавлении в корзину', 'error');
+            button.textContent = originalText;
+            button.disabled = false;
+        }
+    })
+    .catch(error => {
+        console.error('Ошибка:', error);
+        showNotification('Произошла ошибка при добавлении в корзину', 'error');
+        button.textContent = originalText;
+        button.disabled = false;
+    });
+}
+
+function animateAddToCartButton(button) {
+    button.classList.add('added');
+    setTimeout(() => button.classList.remove('added'), 1000);
+}
+</script>

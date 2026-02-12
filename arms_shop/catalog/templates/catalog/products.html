@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Товары — СТАЛЬНАЯ КЛЕЩНЯ{% endblock %}
+
+{% block content %}
+    <!-- ФИЛЬТРЫ И СОРТИРОВКА -->
+    <div class="container mb-4">
+        <div class="filters-section bg-light p-3 rounded">
+            <div class="flex justify-between items-center">
+                <div class="filter-group">
+                    <label for="sort-select" class="mr-2">Сортировать:</label>
+                    <select id="sort-select" class="p-2 border rounded">
+                        <option value="popular">Популярные</option>
+                        <option value="price-asc">Сначала дешёвые</option>
+                        <option value="price-desc">Сначала дорогие</option>
+                        <option value="new">Новинки</option>
+                    </select>
+                </div>
+                <div class="view-controls flex gap-2">
+                    <button class="view-btn active" data-view="grid">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="3" y="3" width="7" height="7" rx="1"/>
+                            <rect x="14" y="3" width="7" height="7" rx="1"/>
+                            <rect x="3" y="14" width="7" height="7" rx="1"/>
+                            <rect x="14" y="14" width="7" height="7" rx="1"/>
+                        </svg>
+                    </button>
+                    <button class="view-btn" data-view="list">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <line x1="8" y1="6" x2="20" y2="6" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="8" y1="12" x2="20" y2="12" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="8" y1="18" x2="20" y2="18" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- СЕКЦИЯ ТОВАРОВ -->
+    <div class="products-section">
+        <div class="container">
+            <h2 class="section-title">Каталог товаров</h2>
+
+            <div class="products-grid" id="products-container">
+                {% for product in products %}
+                    <!-- Измените эту строку: -->
+                    {% include 'catalog/product_card.html' with product=product %}
+                {% empty %}
+                    <p class="text-center mb-5" style="grid-column: 1 / -1; padding: 40px; font-size: 18px; color: #666;">
+                        Товары не найдены
+                    </p>
+                {% endfor %}
+            </div>
+
+            <!-- ПАГИНАЦИЯ -->
+            {% if products.has_other_pages %}
+                <div class="pagination mt-5 text-center">
+                    <nav aria-label="Page navigation">
+                        <ul class="flex justify-center gap-2">
+                            {% if products.has_previous %}
+                                <li>
+                                    <a href="?page={{ products.previous_page_number }}" class="px-4 py-2 bg-secondary text-white rounded hover:bg-primary">
+                                        Предыдущая
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                            {% for num in products.paginator.page_range %}
+                                {% if products.number == num %}
+                                    <li>
+                                        <span class="px-4 py-2 bg-primary text-white rounded">
+                                            {{ num }}
+                                        </span>
+                                    </li>
+                                {% elif num > products.number|add:-3 and num < products.number|add:3 %}
+                                    <li>
+                                        <a href="?page={{ num }}" class="px-4 py-2 bg-light text-secondary rounded hover:bg-primary hover:text-white">
+                                            {{ num }}
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if products.has_next %}
+                                <li>
+                                    <a href="?page={{ products.next_page_number }}" class="px-4 py-2 bg-secondary text-white rounded hover:bg-primary">
+                                        Следующая
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/products.js' %}"></script>
+{% endblock %}

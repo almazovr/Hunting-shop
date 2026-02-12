@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>История заказов — СТАЛЬНАЯ КЛЕЩНЯ</title>
+    
+    {% load static %}
+    
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/sections.css' %}">
+    <link rel="stylesheet" href="{% static 'css/utilities.css' %}">
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+
+    <style>
+        .order-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .order-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .order-number {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .order-number .label {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .order-number .number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a3b2a;
+        }
+
+        .order-date {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .order-status {
+            margin-bottom: 15px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+        .status-processing { background: #fff3cd; color: #856404; }
+        .status-shipping { background: #d1ecf1; color: #0c5460; }
+        .status-default { background: #e2e3e5; color: #383d41; }
+
+        .order-summary {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-label {
+            display: block;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .summary-value {
+            font-weight: bold;
+            color: #1a3b2a;
+            font-size: 18px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-toggle-details {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #ddd;
+            width: 100%;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .btn-toggle-details:hover {
+            background: #e9ecef;
+        }
+
+        .toggle-icon {
+            display: inline-block;
+            transition: transform 0.3s;
+        }
+
+        .toggle-icon.open {
+            transform: rotate(180deg);
+        }
+
+        .order-details {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .details-title {
+            font-size: 18px;
+            color: #1a3b2a;
+            margin: 0 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .item-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .item-card {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            align-items: center;
+        }
+
+        .item-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .item-details {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .item-brand {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .item-meta {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .item-price {
+            font-weight: bold;
+            color: #1a3b2a;
+            white-space: nowrap;
+            font-size: 18px;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-view-details {
+            background: #1a3b2a;
+            color: white;
+            padding: 12px 24px;
+            font-size: 16px;
+        }
+
+        .btn-view-details:hover {
+            background: #143024;
+            transform: translateY(-1px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            max-width: 600px;
+            margin: 40px auto;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .empty-state p {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 16px;
+        }
+
+        .btn-primary {
+            background: #1a3b2a;
+            color: white;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #143024;
+            text-decoration: none;
+        }
+
+        @media (max-width: 768px) {
+            .order-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .order-summary {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .order-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    {% include 'auth_modal.html' %}
+    {% include 'header.html' %}
+
+    <main>
+        <div class="container">
+            <!-- Навигация -->
+            <div class="profile-nav-container">
+                <div class="profile-nav">
+                    <a href="{% url 'catalog:profile' %}" class="nav-btn">
+                        <i>👤</i> Настройки профиля
+                    </a>
+                    <a href="{% url 'catalog:order_history' %}" class="nav-btn active">
+                        <i>📦</i> История заказов
+                    </a>
+                    <a href="{% url 'catalog:reviews' %}" class="nav-btn">
+                        <i>💬</i> Мои отзывы
+                    </a>
+                    <a href="{% url 'catalog:favorites' %}" class="nav-btn">
+                        <i>⭐</i> Избранное
+                    </a>
+                </div>
+            </div>
+
+            <h1 style="font-size: 28px; color: #0d2b1a; margin: 0 0 25px; font-weight: 700; text-align: center;">История заказов</h1>
+
+            {% if orders %}
+                <div class="orders-container">
+                    {% for order in orders %}
+                    <div class="order-card">
+                        <div class="order-header">
+                            <div class="order-number">
+                                <span class="label">Заказ №</span>
+                                <span class="number">{{ order.id }}</span>
+                            </div>
+                            <div class="order-date">
+                                {{ order.created_at|date:"d.m.Y H:i" }}
+                            </div>
+                        </div>
+
+                        <div class="order-status">
+                            <span class="status-badge
+                                {% if order.status.name == 'Доставлен' %}status-completed
+                                {% elif order.status.name == 'Отменён' %}status-cancelled
+                                {% elif order.status.name == 'В обработке' %}status-processing
+                                {% elif order.status.name == 'Отправлен' %}status-shipping
+                                {% else %}status-default{% endif %}">
+                                {{ order.status.name }}
+                            </span>
+                        </div>
+
+                        <div class="order-summary">
+                            <div class="summary-item">
+                                <span class="summary-label">Товаров:</span>
+                                <span class="summary-value">{{ order.items.count }}</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Сумма:</span>
+                                <span class="summary-value"><strong>{{ order.total_amount }} ₽</strong></span>
+                            </div>
+                        </div>
+
+                        <!-- Кнопка показать/скрыть детали -->
+                        <button class="btn btn-toggle-details" onclick="toggleOrderDetails({{ order.id }})">
+                            <span class="toggle-icon" id="icon-{{ order.id }}">▼</span> Детали заказа
+                        </button>
+
+                        <!-- Детали заказа  -->
+                        <div class="order-details" id="order-details-{{ order.id }}" style="display: none;">
+                            <h3 class="details-title">Список товаров</h3>
+                            <div class="item-list">
+                                {% for item in order.items.all %}
+                                <div class="item-card">
+                                    <div class="item-image">
+                                        {% if item.product.image %}
+                                            <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                                        {% else %}
+                                            📦
+                                        {% endif %}
+                                    </div>
+                                    <div class="item-details">
+                                        <div class="item-name">{{ item.product_name }}</div>
+                                        <div class="item-brand">{{ item.product_brand }}</div>
+                                        <div class="item-meta">
+                                            <span>Количество: {{ item.quantity }} шт.</span>
+                                        </div>
+                                    </div>
+                                    <div class="item-price">{{ item.price_at_time }} ₽</div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="order-actions">
+                            <a href="{% url 'catalog:order_detail' order_id=order.id %}" class="btn btn-view-details">
+                                <i>🔍</i> Полные детали заказа
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">📦</div>
+                    <h3>У вас пока нет заказов</h3>
+                    <p>Совершите первый заказ и он появится здесь</p>
+                    <a href="{% url 'catalog:index' %}" class="btn btn-primary">
+                        Перейти в каталог
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    {% include 'footer.html' %}
+    <script src="{% static 'js/auth.js' %}"></script>
+
+    <script>
+        function toggleOrderDetails(orderId) {
+            const details = document.getElementById(`order-details-${orderId}`);
+            const icon = document.getElementById(`icon-${orderId}`);
+
+            if (details.style.display === 'none') {
+                details.style.display = 'block';
+                icon.textContent = '▲';
+                icon.classList.add('open');
+            } else {
+                details.style.display = 'none';
+                icon.textContent = '▼';
+                icon.classList.remove('open');
+            }
+        }
+
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.order-card')) return;
+            document.querySelectorAll('.order-details').forEach(el => {
+                if (el.style.display === 'block') {
+                    el.style.display = 'none';
+                    const orderId = el.id.replace('order-details-', '');
+                    const icon = document.getElementById(`icon-${orderId}`);
+                    icon.textContent = '▼';
+                    icon.classList.remove('open');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,612 @@
+    {% extends 'base.html' %}
+    {% load static %}
+
+    {% block title %}Корзина - СТАЛЬНАЯ КЛЕЩНЯ{% endblock %}
+
+    {% block content %}
+    <div class="cart-page">
+        <div class="container">
+            <h1 class="page-title">🛒 Корзина покупок</h1>
+
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if cart_items %}
+            <div class="cart-wrapper">
+                <div class="cart-items">
+                    <div class="cart-header">
+                        <div class="row">
+                            <div class="col-product">Товар</div>
+                            <div class="col-price">Цена</div>
+                            <div class="col-quantity">Количество</div>
+                            <div class="col-total">Итого</div>
+                            <div class="col-actions"></div>
+                        </div>
+                    </div>
+
+                    {% for item in cart_items %}
+                    <div class="cart-item" id="cart-item-{{ item.id }}">
+                        <div class="row">
+                            <div class="col-product">
+                                <div class="product-info">
+                                    {% if item.product.image %}
+                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="product-image">
+                                    {% else %}
+                                    <div class="product-image-placeholder">
+                                        <span>Нет фото</span>
+                                    </div>
+                                    {% endif %}
+                                    <div class="product-details">
+                                        <h3 class="product-name">{{ item.product.name }}</h3>
+                                        <p class="product-brand">{{ item.product.brand }}</p>
+                                        <p class="product-type">{{ item.product.category.name }}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-price">
+                                <span class="price">{{ item.product_price }} ₽</span>
+                            </div>
+
+                            <div class="col-quantity">
+                                <div class="quantity-controls">
+                                    <button type="button" class="quantity-btn minus" onclick="updateQuantity({{ item.id }}, -1)">-</button>
+                                    <input type="number"
+                                           id="quantity-{{ item.id }}"
+                                           value="{{ item.quantity }}"
+                                           min="1"
+                                           max="99"
+                                           class="quantity-input"
+                                           onchange="updateQuantityInput({{ item.id }}, this.value)">
+                                    <button type="button" class="quantity-btn plus" onclick="updateQuantity({{ item.id }}, 1)">+</button>
+                                </div>
+                            </div>
+
+                            <div class="col-total">
+                                <span class="item-total-price" id="item-total-{{ item.id }}">
+                                    {{ item.total_price }} ₽
+                                </span>
+                            </div>
+
+                            <div class="col-actions">
+                                <button type="button" class="btn-remove" title="Удалить" onclick="removeFromCart({{ item.id }})">
+                                    🗑️
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="cart-summary">
+                    <div class="summary-card">
+                        <h3>Итого</h3>
+                        <div class="summary-row">
+                            <span>Товаров:</span>
+                            <span id="total-items">{{ total_items }} шт.</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Общая стоимость:</span>
+                            <span id="total-price" class="total-price">{{ total_price }} ₽</span>
+                        </div>
+
+                        <div class="cart-actions">
+                            <button type="button" class="btn-clear" onclick="clearCart()">
+                                Очистить корзину
+                            </button>
+
+                            <button type="button" class="btn-checkout" onclick="checkout()">
+                                Перейти к оформлению
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-cart">
+                <div class="empty-cart-icon">🛒</div>
+                <h2>Ваша корзина пуста</h2>
+                <p>Добавьте товары из каталога, чтобы продолжить покупки</p>
+                <a href="{% url 'catalog:index' %}" class="btn-back-to-shop">
+                    Вернуться к покупкам
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <style>
+        .cart-page {
+            padding: 30px 0;
+            min-height: 60vh;
+        }
+
+        .page-title {
+            font-size: 28px;
+            margin-bottom: 30px;
+            color: #1a3b2a;
+        }
+
+        .cart-wrapper {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        .cart-items {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .cart-header {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            font-weight: bold;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .cart-header .row {
+            display: flex;
+            align-items: center;
+        }
+
+        .cart-item {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-item .row {
+            display: flex;
+            align-items: center;
+        }
+
+        .col-product {
+            flex: 3;
+        }
+
+        .col-price, .col-quantity, .col-total {
+            flex: 1;
+            text-align: center;
+        }
+
+        .col-actions {
+            width: 50px;
+        }
+
+        .product-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .product-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .product-image-placeholder {
+            width: 80px;
+            height: 80px;
+            background: #f5f5f5;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+        }
+
+        .product-details h3 {
+            margin: 0 0 5px 0;
+            font-size: 16px;
+        }
+
+        .product-brand {
+            color: #666;
+            margin: 0 0 5px 0;
+            font-size: 14px;
+        }
+
+        .product-type {
+            color: #999;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .price {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quantity-btn:hover {
+            background: #f5f5f5;
+        }
+
+        .quantity-input {
+            width: 50px;
+            height: 30px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .item-total-price {
+            font-weight: bold;
+            font-size: 16px;
+            color: #1a3b2a;
+        }
+
+        .btn-remove {
+            background: none;
+            border: none;
+            color: #dc3545;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .btn-remove:hover {
+            background: rgba(220, 53, 69, 0.1);
+        }
+
+        .cart-summary {
+            width: 300px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+
+        .summary-card h3 {
+            margin: 0 0 20px 0;
+            font-size: 20px;
+            color: #1a3b2a;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .total-price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a3b2a;
+        }
+
+        .cart-actions {
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .inline-form {
+            display: inline;
+        }
+
+        .btn-clear {
+            width: 100%;
+            padding: 12px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            color: #666;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .btn-clear:hover {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .btn-checkout {
+            width: 100%;
+            padding: 12px;
+            background: #1a3b2a;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn-checkout:hover {
+            background: #143024;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 50px 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .empty-cart-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .empty-cart h2 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .empty-cart p {
+            color: #666;
+            margin: 0 0 30px 0;
+        }
+
+        .btn-back-to-shop {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #1a3b2a;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn-back-to-shop:hover {
+            background: #143024;
+            color: white;
+            text-decoration: none;
+        }
+
+        @media (max-width: 992px) {
+            .cart-wrapper {
+                flex-direction: column;
+            }
+
+            .cart-summary {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .cart-header {
+                display: none;
+            }
+
+            .cart-item .row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .col-price, .col-quantity, .col-total {
+                width: 100%;
+                text-align: left;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .col-price::before {
+                content: "Цена: ";
+                font-weight: bold;
+            }
+
+            .col-quantity::before {
+                content: "Количество: ";
+                font-weight: bold;
+            }
+
+            .col-total::before {
+                content: "Итого: ";
+                font-weight: bold;
+            }
+
+            .col-actions {
+                width: 100%;
+                text-align: right;
+            }
+        }
+    </style>
+
+    <script>
+
+    let totalItems = {{ total_items }};
+
+
+    function updateQuantityCounter() {
+        document.getElementById('total-items').textContent = totalItems + ' шт.';
+
+        const headerCounter = document.getElementById('cart-counter') ||
+                             document.querySelector('.cart-count');
+        if (headerCounter) {
+            headerCounter.textContent = totalItems;
+            headerCounter.style.transform = 'scale(1.3)';
+            setTimeout(() => headerCounter.style.transform = 'scale(1)', 300);
+        }
+    }
+
+    function updateQuantity(itemId, change) {
+    const input = document.getElementById(`quantity-${itemId}`);
+    let newValue = parseInt(input.value) + change;
+
+    if (newValue < 1) newValue = 1;
+    if (newValue > 10) {
+        alert('Максимальное количество одного товара — 10 шт.');
+        return;
+    }
+
+    input.value = newValue;
+    updateCartItem(itemId, newValue);
+}
+
+function updateQuantityInput(itemId, value) {
+    let newValue = parseInt(value);
+
+    if (isNaN(newValue) || newValue < 1) newValue = 1;
+    if (newValue > 10) {
+        alert('Максимальное количество одного товара — 10 шт.');
+        document.getElementById(`quantity-${itemId}`).value = Math.min(10, parseInt(document.getElementById(`quantity-${itemId}`).value) || 1);
+        return;
+    }
+
+    document.getElementById(`quantity-${itemId}`).value = newValue;
+    updateCartItem(itemId, newValue);
+}
+
+    function updateCartItem(itemId, quantity) {
+        const formData = new FormData();
+        formData.append('quantity', quantity);
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+        fetch(`/cart/update/${itemId}/`, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                if (quantity > 0) {
+                    document.getElementById(`item-total-${itemId}`).textContent =
+                        data.item_total.toFixed(2) + ' ₽';
+                } else {
+                    document.getElementById(`cart-item-${itemId}`).remove();
+                }
+
+                document.getElementById('total-price').textContent =
+                    data.cart_total.toFixed(2) + ' ₽';
+
+                totalItems = data.cart_count;
+                updateQuantityCounter();
+            } else {
+                alert('Ошибка при обновлении корзины');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при обновлении корзины');
+        });
+    }
+
+    function removeFromCart(itemId) {
+        if (!confirm('Удалить товар из корзины?')) return;
+
+        const formData = new FormData();
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+        fetch(`/cart/remove/${itemId}/`, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const itemElement = document.getElementById(`cart-item-${itemId}`);
+                if (itemElement) {
+                    itemElement.remove();
+                }
+
+                document.getElementById('total-price').textContent =
+                    data.cart_total.toFixed(2) + ' ₽';
+
+                totalItems = data.cart_count;
+                updateQuantityCounter();
+            } else {
+                alert('Ошибка при удалении товара');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при удалении товара');
+        });
+    }
+
+    function clearCart() {
+        if (!confirm('Очистить всю корзину?')) return;
+
+        const formData = new FormData();
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+        fetch('/cart/clear/', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Ошибка при очистке корзины');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при очистке корзины');
+        });
+    }
+
+    function checkout() {
+        if (confirm('Оформить заказ?')) {
+            window.location.href = "{% url 'catalog:checkout' %}";
+        }
+    }
+    </script>
+    {% endblock %}

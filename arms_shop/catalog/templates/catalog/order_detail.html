@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Заказ #{{ order.id }} — СТАЛЬНАЯ КЛЕЩНЯ{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 30px 0;">
+    <h1 class="page-title">Заказ #{{ order.id }}</h1>
+
+    <div class="order-info">
+        <div class="order-header">
+            <div class="order-status">
+                <strong>Статус:</strong>
+                <span class="status-{{ order.status.name|slugify }}">{{ order.status.name }}</span>
+            </div>
+            <div class="order-date">
+                <strong>Дата:</strong> {{ order.created_at|date:"d.m.Y H:i" }}
+            </div>
+            <div class="order-total">
+                <strong>Итого:</strong> {{ order.total_amount }} ₽
+            </div>
+        </div>
+
+        <div class="order-items">
+            <h3>Товары в заказе</h3>
+            {% for item in order_items %}
+            <div class="order-item">
+                <div class="item-info">
+                    <h4>{{ item.product_name }}</h4>
+                    <p>Бренд: {{ item.product_brand }}</p>
+                    <p>Количество: {{ item.quantity }} шт.</p>
+                </div>
+                <div class="item-price">
+                    {{ item.price_at_time }} ₽ × {{ item.quantity }} = {{ item.total_price }} ₽
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="order-actions">
+            <a href="{% url 'catalog:order_history' %}" class="btn-back">← Назад к заказам</a>
+        </div>
+    </div>
+</div>
+
+<style>
+.page-title {
+    font-size: 28px;
+    color: #0d2b1a;
+    margin: 0 0 30px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.order-info {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.order-status span {
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+    color: white;
+}
+
+.status-ожидание {
+    background: #ffc107;
+    color: #212529;
+}
+
+.status-доставлен {
+    background: #28a745;
+}
+
+.status-отменён {
+    background: #dc3545;
+}
+
+.order-items h3 {
+    margin: 0 0 20px;
+    color: #0d2b1a;
+    font-size: 20px;
+}
+
+.order-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.order-item:last-child {
+    border-bottom: none;
+}
+
+.item-info h4 {
+    margin: 0 0 10px;
+    color: #333;
+}
+
+.item-info p {
+    margin: 5px 0;
+    color: #666;
+}
+
+.item-price {
+    font-weight: bold;
+    color: #1a3b2a;
+    text-align: right;
+}
+
+.order-actions {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.btn-back {
+    display: inline-block;
+    padding: 10px 25px;
+    background: #1a3b2a;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: bold;
+    transition: background 0.2s;
+}
+
+.btn-back:hover {
+    background: #143024;
+}
+</style>
+{% endblock %}

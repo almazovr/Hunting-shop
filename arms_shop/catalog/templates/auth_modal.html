@@ -1,0 +1,71 @@
+{% load static %}
+<div class="modal" id="authModal">
+    <div class="modal-content">
+        <button class="modal-close" id="modalClose">&times;</button>
+
+        <div class="modal-tabs">
+            <div class="modal-tab active" data-tab="login">Войти</div>
+            <div class="modal-tab" data-tab="register">Регистрация</div>
+        </div>
+
+        <div class="modal-form" id="loginForm">
+            <h3>Вход в аккаунт</h3>
+            <form id="loginFormSubmit">
+                <div class="form-group">
+                    <label for="loginEmail">Email или имя пользователя</label>
+                    <input type="text" id="loginEmail" name="identifier" required>
+                    <div class="error" id="loginEmailError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Пароль</label>
+                    <input type="password" id="loginPassword" name="password" required>
+                    <div class="error" id="loginPasswordError"></div>
+                </div>
+                <div class="modal-buttons">
+                    <button type="submit" class="modal-btn modal-btn-primary">Войти</button>
+                    <button type="button" class="modal-btn modal-btn-secondary" id="cancelLogin">Отмена</button>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <p>Забыли пароль? <a href="#">Восстановить</a></p>
+            </div>
+        </div>
+
+        <div class="modal-form hidden" id="registerForm">
+            <h3>Регистрация</h3>
+            <form id="registerFormSubmit">
+                <div class="form-group">
+                    <label for="registerName">Имя пользователя</label>
+                    <input type="text" id="registerName" name="username" required>
+                    <div class="error" id="registerNameError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" name="email" required>
+                    <div class="error" id="registerEmailError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="registerPhone">Телефон (необязательно)</label>
+                    <input type="tel" id="registerPhone" name="phone" placeholder="+7 (999) 999-99-99">
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Пароль</label>
+                    <input type="password" id="registerPassword" name="password" required>
+                    <div class="error" id="registerPasswordError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="registerConfirmPassword">Подтвердите пароль</label>
+                    <input type="password" id="registerConfirmPassword" name="confirm_password" required>
+                    <div class="error" id="registerConfirmPasswordError"></div>
+                </div>
+                <div class="modal-buttons">
+                    <button type="submit" class="modal-btn modal-btn-primary">Зарегистрироваться</button>
+                    <button type="button" class="modal-btn modal-btn-secondary" id="cancelRegister">Отмена</button>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <p>Нажимая "Зарегистрироваться", вы соглашаетесь с <a href="#">условиями</a></p>
+            </div>
+        </div>
+    </div>
+</div>
